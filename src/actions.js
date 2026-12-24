@@ -10,7 +10,6 @@ export const POSE = {
   stand: {},
   // puppies sit a little crooked, with the hind feet out to the sides
   sit: { hipY: .46, chestY: 1.10, z: .22, arch: -.10, neckP: .1, tailP: -.25, tailC: .3, tailY: 0, ...legs({ FL: [.18, 0, .42], FR: [-.18, 0, .42], HL: [.36, 0, .04, -.95], HR: [-.36, 0, .04, -.95] }) },
-  crouch: { hipY: .72, chestY: .62, arch: .25, z: -.05, neckF: .05, tailP: .3, tailC: .4, ...legs({ FL: [.23, 0, -.95], FR: [-.23, 0, -.95], HL: [.26, 0, -.36, -.40], HR: [-.26, 0, -.36, -.40] }) },
   bow: { hipY: 1.16, chestY: .52, arch: -.32, z: -.22, neckP: .2, headP: .1, tailP: .75, tailC: 1.0, ...legs({ FL: [.27, 0, 1.02], FR: [-.27, 0, 1.02], HL: [.27, 0, -.62], HR: [-.27, 0, -.62] }) },
   lie: { hipY: .43, chestY: .50, arch: .0, tailP: -.1, tailC: .1, tailY: .2, tailYC: .5, ...legs({ FL: [.21, 0, 1.02], FR: [-.21, 0, 1.02], HL: [.42, 0, -.22, -.95], HR: [-.42, 0, -.22, -.95] }) },
   splat: { hipY: .36, chestY: .47, arch: -.06, z: .05, tailP: -.1, tailC: .1, ...legs({ FL: [.30, 0, 1.00], FR: [-.30, 0, 1.00], HL: [.40, .02, -1.42, 1.35], HR: [-.40, .02, -1.42, 1.35] }) },
@@ -90,13 +89,17 @@ export const ACTIONS = {
   yawn: { label: 'Yawn', look: .3, run: a => {
     const t = a.t, k = ss(.4, 1.3, t) * ss(2.9, 2.3, t); if (t > 1.2 && !a.mem.w) { a.mem.w = 1; a.mind.say('whine'); } base(a.rig, a.mem.p ??= low(a.from) ? 'lie' : 'sit', { jaw: 1 * k, tongue: .8 * k, headP: .38 * k, lidL: .86 - .86 * k, lidR: .86 - .86 * k, earB: .75 * k }); return t > 3.6; } },
 
-  pounce: { label: 'Pounce', look: 1, run: a => {
-    const { t, rig, mind } = a; // hunker, wiggle, spring, land on it
-    if (t < 1.2) { const w = sin(t * 15) * ss(.3, .7, t); base(rig, 'crouch', { hipY: .92, chestY: .56, x: .05 * w, yaw: .07 * w, headP: .05, earB: -.15, tailP: .6, lidL: 1, lidR: 1 }); mind.happy(1); rig.pupilT = 1; mind.face(4); a.mem.hit = false; }
-    else { const u = (t - 1.2) / .46; if (a.mem.d === undefined) { a.mem.d = min(2.4, max(.9, mind.toyDist() - .8)); a.mem.h = min(1.1, max(.40, mind.toyHigh() * .6)); }
-      if (u < 1) { mind.slide(a.mem.d / .46 * a.dt); const o = legs({ FL: [.17, .95, 1.20, .2, 0, 1], FR: [-.17, .95, 1.20, .2, 0, 1], HL: [.25, .62, -1.20, .5, 0, 1], HR: [-.25, .62, -1.20, .5, 0, 1] }); base(rig, 'stand', { ...o, jump: a.mem.h * 4 * u * (1 - u), hipY: .95, chestY: 1.2 - .5 * u, arch: -.2, lidL: 1, lidR: 1, jaw: .4 }); if (u > .45 && !a.mem.hit) a.mem.hit = mind.hitToy(1.4); }
-      else { const e = t - 1.66; base(rig, 'crouch', { jump: 0, chestY: .52, hipY: .95, headP: -.30 * ss(.8, .1, e), FLz: .95, FRz: .95, FLx: .14, FRx: -.14, lidL: 1, lidR: 1 }); if (e > .05 && !a.mem.hit) a.mem.hit = mind.hitToy(1.3) || 1; } }
-    return t > 2.7; } },
+  jump: { label: 'Jump for joy', look: 1, run: a => { // bounces on the spot with the front end leading, ears flying
+    const t = a.t, N = a.n ??= 4, P = .56, i = Math.floor((t - .25) / P), u = t < .25 ? 0 : ((t - .25) / P) % 1, air = t > .25 && i < N ? max(0, sin(PI * min(1, u / .72))) : 0, dip = t < .25 ? ss(0, .25, t) : i < N ? ss(.70, .88, u) : ss(.35, 0, t - .25 - N * P); a.mind.happy(1); if (i >= 0 && i < N && i % 2 === 0 && a.mem.i !== i) { a.mem.i = i; a.mind.say('yip'); }
+    a.rig.rate.jump = 40; a.rig.rate.chestY = a.rig.rate.hipY = 20; base(a.rig, 'stand', { jump: .55 * air, chestY: 1.17 + .26 * air - .16 * dip, hipY: 1.10 - .12 * dip, headP: .10 * air, FLz: .56 + .10 * air, FRz: .56 + .10 * air, FLp: .6 * air, FRp: .6 * air, HLp: .3 * air, HRp: .3 * air, jaw: .35, tongue: .6, lidL: .95, lidR: .95, yaw: .10 * a.side * sin(t * 5) }); return t > .75 + N * P; } },
+
+  pounce: { label: 'Leap at it', look: 1, run: a => {
+    const { t, rig, mind } = a, T = .42, F = .44; // front down like a play bow, then a bouncy leap that lands on both front paws
+    if (t < T) { const k = ss(0, .25, t); base(rig, 'stand', { chestY: 1.17 - .42 * k, FLz: .56 + .30 * k, FRz: .56 + .30 * k, z: -.10 * k, headP: .1, tailP: .6, lidL: 1, lidR: 1, jaw: .3 }); mind.happy(1); rig.pupilT = 1; mind.face(6); a.mem.hit = false; }
+    else { const u = (t - T) / F; if (a.mem.d === undefined) { a.mem.d = min(2.4, max(.9, mind.toyDist() - .8)); a.mem.h = min(1.1, max(.45, mind.toyHigh() * .6)); }
+      if (u < 1) { mind.slide(a.mem.d / F * a.dt); const o = legs({ FL: [.18, .85, 1.12, .2, 0, 1], FR: [-.18, .85, 1.12, .2, 0, 1], HL: [.25, .62, -1.15, .5, 0, 1], HR: [-.25, .62, -1.15, .5, 0, 1] }); base(rig, 'stand', { ...o, jump: a.mem.h * 4 * u * (1 - u), hipY: 1.0, chestY: 1.35 - .5 * u, lidL: 1, lidR: 1, jaw: .4 }); if (u > .45 && !a.mem.hit) a.mem.hit = mind.hitToy(1.4); }
+      else { const e = t - T - F; base(rig, 'stand', { chestY: 1.17 - .45 * ss(.7, .1, e), headP: -.25 * ss(.7, .1, e), FLz: .80, FRz: .80, lidL: 1, lidR: 1, jaw: .3 }); if (e > .05 && !a.mem.hit) a.mem.hit = mind.hitToy(1.3) || 1; } }
+    return t > T + F + .9; } },
 
   chomp: { label: 'Snap', look: 1, run: a => { // lunge at the rope and close the mouth on it
     const { t, rig, mind } = a, h = mind.toyHigh(), p = a.mem.p ??= h > 2.15 ? 'tall' : 'stand', s = pose(p), lunge = ss(.18, .40, t) * ss(.85, .60, t), dy = p === 'tall' ? 0 : max(-.45, min(.20, (h - 1.55) * .5)); rig.rate.jaw = rig.rate.neckF = 28; rig.rate.chestY = rig.rate.z = 14;

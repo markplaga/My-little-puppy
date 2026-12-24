@@ -13,7 +13,7 @@ A lifelike 3D puppy that keeps you company, in the browser. Stroke it, talk to i
 - **Stroke it.** Drag over the fur and it leans in and wags. Tap its nose for a boop.
 - **Play.** Throw a tennis ball and it runs, picks it up and brings it back to you. Swing a rope for it to grab and tug. Or feed it a bone biscuit by hand; hold it high and it sits up and begs.
 - **Call it over.** Tap the floor and it trots there.
-- **Ask for tricks.** Two dozen, including shake hands, high five, roll over, spin, speak, play dead, play bow, dig, howl, sploot and zoomies. Left alone, it chooses for itself.
+- **Ask for tricks.** Two dozen, including fetch, shake hands, high five, roll over, spin, speak, play dead, play bow, dig, howl, sploot and zoomies. Left alone, it chooses for itself.
 - **Four puppies.** Biscuit, a golden retriever; Waffles, a tricolor beagle; Koda, a husky with ice-blue eyes; and Pepper, a black labrador.
 - **Six places.** Lounge, log cabin, fireside, meadow, loft and a terrace in Venice. In the cabin the puppy has its own bed by the fire: it walks in, turns round and settles down to sleep. Tap the bed to send it there.
 - **Your own light.** Time of day, sun direction, brightness, warmth and lamps.

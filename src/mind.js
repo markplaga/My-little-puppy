@@ -25,7 +25,7 @@ export class Mind {
     if (name === 'walk' && !o.to) this.a.to = this.spot(); this.onstart?.(name);
   }
   // what the person asked for: finish neatly, then do it
-  ask(name, o = {}) { this.queue = []; if (['jump'].includes(name)) return; const lying = ['sleep', 'roll', 'dead'].includes(this.a.name) && !['sleep', 'roll', 'dead'].includes(name); if (lying && this.a.t > 1) { this.start('lie', { dur: .8 }); this.queue = [[name, o]]; } else this.start(name, { asked: true, ...o }); this.thoughtT = max(this.thoughtT, 3); }
+  ask(name, o = {}) { this.queue = []; const lying = ['sleep', 'roll', 'dead'].includes(this.a.name) && !['sleep', 'roll', 'dead'].includes(name); if (lying && this.a.t > 1) { this.start('lie', { dur: .8 }); this.queue = [[name, o]]; } else this.start(name, { asked: true, ...o }); this.thoughtT = max(this.thoughtT, 3); }
   spot() { for (let i = 0; i < 30; i++) { const a = random() * 2 * PI, r = this.radius * (.25 + .75 * random()), p = V(sin(a) * r, 0, cos(a) * r); if (p.distanceTo(this.rig.pos) > 1.2 && !this.blocks.some(b => hypot(p.x - b[0], p.z - b[1]) < b[2] + .9)) return p; } return V(); }
   say(k) { this.voice?.[k]?.(); } happy(x) { this.joy = max(this.joy, x); }
 
@@ -101,15 +101,15 @@ export class Mind {
   }
   fetching(dt) { // the ball: run after every throw, and in between ask for the next one
     const b = this.toy; if (b.held) { this.happy(.9); this.huntT = 0; return; } if (b.fresh) { if (this.huntT > .25) this.start('fetch'); return; } this.happy(.55);
-    if (this.huntT > 1.5 && random() < dt * .16) return this.start(pick(['bow', 'bark', 'tilt', 'spin'])); if (this.huntT > 5 && random() < dt * .25) { b.fresh = true; } // nobody throws? then it plays by itself
+    if (this.huntT > 1.5 && random() < dt * .16) return this.start(pick(['bow', 'bark', 'tilt', 'spin', 'jump'])); if (this.huntT > 5 && random() < dt * .25) { b.fresh = true; } // nobody throws? then it plays by itself
   }
   next() {
     const n = this.a.name; if (this.after) { const q = this.after; this.after = null; return this.start(q[0], q[1]); } if (this.queue.length) { const q = this.queue.shift(); return this.start(q[0], q[1]); }
     if (this.toy?.grab) return this.start('tug');
     if (this.toyOn && this.auto) return this.start(['chomp', 'tug', 'pounce', 'rush', 'trot'].includes(n) ? 'stand' : 'sit', { dur: 6 });
     if (n === 'sleep') { this.queue = [['yawn'], ['stretch']]; return this.start('lie', { dur: 1.2 }); } if (n === 'roll' || n === 'dead') return this.start('lie', { dur: 3 });
-    if (!this.auto) return this.start(['walk', 'hop', 'stand', 'chase', 'spin', 'bow', 'dig', 'shake'].includes(n) ? 'stand' : n === 'lie' || n === 'splat' ? n : 'sit', { dur: 8 });
-    const w = { sit: 2.2, stand: 1, walk: 3.2, lie: 1.1, splat: .9, stretch: .7, yawn: .5 + (1 - this.energy), roll: .7 * this.love + .2, scratch: .5, shake: .35, bark: .35, sniff: 1.6, chase: .5 * this.play, hop: .8 * this.play * this.energy, bow: .7 * this.play, pounce: .25 * this.play, dig: .5, spin: .25, tilt: .7, howl: .08, kiss: .9 * this.love, sleep: this.energy < .35 ? 4 : .12, beg: .25 };
+    if (!this.auto) return this.start(['walk', 'hop', 'stand', 'chase', 'spin', 'bow', 'dig', 'shake', 'jump'].includes(n) ? 'stand' : n === 'lie' || n === 'splat' ? n : 'sit', { dur: 8 });
+    const w = { sit: 2.2, stand: 1, walk: 3.2, lie: 1.1, splat: .9, stretch: .7, yawn: .5 + (1 - this.energy), roll: .7 * this.love + .2, scratch: .5, shake: .35, bark: .35, sniff: 1.6, chase: .5 * this.play, hop: .8 * this.play * this.energy, bow: .7 * this.play, jump: .4 * this.play, dig: .5, spin: .25, tilt: .7, howl: .08, kiss: .9 * this.love, sleep: this.energy < .35 ? 4 : .12, beg: .25 };
     if (this.bed) { w.splat *= 1.8; w.sleep *= 2; } delete w[n]; if (['walk', 'hop', 'chase'].includes(n)) { delete w.walk; delete w.hop; w.sit *= 2; } if (['lie', 'splat'].includes(n)) { w.stretch *= 2; w.roll *= 2; w.sleep *= 2; }
     let s = random() * Object.values(w).reduce((x, y) => x + y); for (const k in w) if ((s -= w[k]) < 0) { if (k === 'kiss') { this.queue = [['kiss']]; const c = this.camera.position.clone(); c.y = 0; return this.start('walk', { to: c.setLength(min(this.radius * .8, c.length())) }); } return this.start(k); }
     this.start('sit');
@@ -129,7 +129,7 @@ ACTIONS.fetch = { label: 'Fetch', look: .6, move: true, run: a => {
   else if (a.st === 3) { still(); const c = m.camera.position, q = wrap(Math.atan2(c.x - r.pos.x, c.z - r.pos.z) - r.heading); r.heading += clamp(q * 5, -4, 4) * a.dt; r.set({ ...pose('stand'), jaw: .62 }); if (abs(q) < .25 || since > 1.6) to(4); }
   else { const k = min(1, since / .4) * (since > .8 ? max(0, 1 - (since - .8) / .4) : 1); bend(k * .8); r.set({ jaw: since < .45 ? .62 : .3 }); if (since > .45 && y.mouth) { y.mouth = null; y.fresh = false; y.vel.copy(r.fwd).multiplyScalar(1.6); m.love = min(1, m.love + .02); m.happy(1.3); m.fetched = (m.fetched || 0) + 1; m.onfetch?.(m.fetched); } if (since > 1.25) { m.queue = [['sit', { dur: 5 }]]; return true; } }
   return false; }, end: a => { if (a.mind.toy?.R) a.mind.toy.mouth = null; } };
-ACTIONS.turn = { label: 'Turn', look: 1, run: a => { a.rig.set({ ...pose('stand'), lidL: 1, lidR: 1, tailW: .3 }); const l = a.mind.toyLocal(), s = Math.atan2(l.x, l.z); a.rig.heading += clamp(s * 5, -4, 4) * a.dt; return abs(s) < .3 || a.t > 1.6; } };
+ACTIONS.turn = { label: 'Look round', look: 1, run: a => { a.rig.set({ ...pose('stand'), lidL: 1, lidR: 1, tailW: .3 }); const l = a.mind.toyLocal(), s = Math.atan2(l.x, l.z); a.rig.heading += clamp(s * 5, -4, 4) * a.dt; return abs(s) < .3 || a.t > 1.6; } };
 const front = (b, d) => new THREE.Vector3(b.x + sin(b.yaw) * d, 0, b.z + cos(b.yaw) * d);
 ACTIONS.bedin = { label: 'To bed', look: .4, move: true, run: a => { // round to the low side, in, turn about
   const m = a.mind, b = m.bed; if (!b) return true; a.st ??= m.inBed ? 2 : 0; a.s0 ??= 0; const since = a.t - a.s0;
