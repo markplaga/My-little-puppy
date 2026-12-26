@@ -6,6 +6,7 @@ A lifelike 3D puppy that keeps you company, in the browser. Stroke it, talk to i
 ![Waffles, a beagle puppy, in a play bow among daisies](docs/meadow.webp)
 ![Biscuit in a plaid dog bed in front of a log fire](docs/cabin.webp)
 ![Koda, a husky puppy, tugging on a rope](docs/tug.webp)
+![Biscuit and Charlie, two puppies on two people's screens, saying hello nose to nose](docs/friends.webp)
 
 ## What you can do
 
@@ -15,11 +16,21 @@ A lifelike 3D puppy that keeps you company, in the browser. Stroke it, talk to i
 - **Call it over.** Tap the floor and it trots there.
 - **Ask for tricks.** Two dozen, including fetch, shake hands, high five, roll over, spin, speak, play dead, play bow, dig, howl, sploot and zoomies. Left alone, it chooses for itself.
 - **Five puppies.** Biscuit, a golden retriever; Waffles, a tricolor beagle; Charlie, a chestnut and white Cavalier King Charles spaniel; Koda, a husky with ice-blue eyes; and Pepper, a black labrador.
+- **Invite a friend.** Two people, each on their own device with their own puppy, in the same place. See below.
 - **Six places.** Lounge, log cabin, fireside, meadow, loft and a terrace in Venice. In the cabin the puppy has its own bed by the fire: it walks in, turns round and settles down to sleep. Tap the bed to send it there.
 - **Your own light.** Time of day, sun direction, brightness, warmth and lamps.
 - **Take its photo** with the camera button and save it.
 
 It remembers you between visits, on your own device.
+
+## Two puppies, two people
+
+Tap **Friend**, then **Invite a friend**, and send the link or read out the eight-character code. When your friend opens it, their puppy walks into your place, wearing a blue bow. The two sniff noses, kiss, play tag, howl together and cuddle up, when you ask or by themselves. You share one tennis ball, the place and the light, and you can stroke each other's puppy. There is room for two.
+
+- Both pages have to stay open. If the connection drops, the visitor's page tries again by itself.
+- The two browsers talk to each other directly (WebRTC), so each can see the other's internet address. The free [PeerJS](https://peerjs.com) service introduces them, and may pass the traffic on when a direct connection isn't possible. It is contacted only when you invite or join.
+- Your friend receives your puppy's movements, sounds and own thoughts. What you type or say to your puppy, and the answers to it, are not sent.
+- Some work and school networks block this kind of connection. So does a Claude artifact.
 
 ## Give one as a present
 
@@ -35,7 +46,7 @@ Add this to the address, and the puppy arrives in a white box tied with a red ve
 
 ```
 npm start     # then open http://localhost:8000
-npm test      # runs every trick, five minutes of free play, the toys, the talk and all six places
+npm test      # runs every trick, five minutes of free play, the toys, the talk, all six places and two puppies together
 ```
 
 There is no build step: the page is plain files. To put it online with GitHub Pages, open Settings, then Pages, and choose the default branch and the root folder. The test needs Playwright.
@@ -52,7 +63,7 @@ There is no build step: the page is plain files. To put it online with GitHub Pa
 - The fonts come from Google Fonts. Everything else is in this folder.
 
 ## Credits
-- three.js 0.170 (MIT).
+- three.js 0.170 (MIT). PeerJS 1.5.5 (MIT), loaded only when you invite or join a friend.
 - Furniture, surfaces: Poly Haven, CC0, through the `fitout-assets` package.
 - Surroundings: CC0 HDRIs through `@pmndrs/assets`; the city loft photo is the owner's own.
 - The puppy, its rig, movement and sounds are made in code.

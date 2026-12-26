@@ -6,7 +6,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THR
 const J = Object.fromEntries(Object.entries(JOINTS).map(([k, v]) => [k, V(...v)]));
 const off = (a, b) => J[b].clone().sub(J[a]);
 const X = V(1), Y = V(0, 1), Z = V(0, 0, 1), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const LEGS = ['FL', 'FR', 'HL', 'HR'];
+export const LEGS = ['FL', 'FR', 'HL', 'HR'];
 
 // All angles in radians, lengths in dm. Positive pitch = nose up. bodyspace: 1 = the paw is held relative to the body, not the floor.
 export const REST = {
@@ -16,7 +16,7 @@ export const REST = {
   FLx: .22, FLy: 0, FLz: .56, FLp: 0, FLg: 1, FLb: 0, FRx: -.22, FRy: 0, FRz: .56, FRp: 0, FRg: 1, FRb: 0,
   HLx: .23, HLy: 0, HLz: -.64, HLp: 0, HLg: 1, HLb: 0, HRx: -.23, HRy: 0, HRz: -.64, HRp: 0, HRg: 1, HRb: 0,
 };
-const KEYS = Object.keys(REST);
+export const KEYS = Object.keys(REST);
 const RATE = k => /^(lid|jaw|tongue|ear)/.test(k) ? 22 : /^head/.test(k) ? 8 : /^(tail)/.test(k) ? 5 : /^[FH][LR]/.test(k) ? 13 : /jump/.test(k) ? 40 : 7.5;
 
 const basis = (dir, pole) => { const y = dir.clone().normalize(), x = V().crossVectors(y, pole).normalize(), z = V().crossVectors(x, y); return new THREE.Matrix4().makeBasis(x, y, z); };
@@ -162,7 +162,9 @@ export class Rig {
     for (const [s, k] of [['L', 1], ['R', -1]]) {
       const f = this.flaps[s], tw = this['tw' + s], sx = clamp(Math.atan2(-g.z, Math.max(-g.y, .15)), -.75, .75) + p.earB * .35 + tw * .2, sz = clamp(Math.atan2(g.x * k, -g.y), -.05, 1.5) + Math.max(0, -p.earB) * .5 + tw * .25 + p['ear' + s] * .7;
       for (let n = 0; n < 3; n++) { const h = dt / 3; f[2] += ((sx - f[0]) * 190 - f[2] * 9) * h; f[3] += ((sz - f[1]) * 190 - f[3] * 9) * h; f[0] = clamp(f[0] + f[2] * h, -1.1, 1.1); f[1] += f[3] * h; if (f[1] < -.06) { f[1] = -.06; f[3] *= -.3; } if (f[1] > 1.7) { f[1] = 1.7; f[3] = 0; } }
-      chain('head', 'ear' + s, e(f[0] * .35, 0, k * f[1] * .35)); chain('ear' + s, 'flap' + s, e(f[0] * .65, 0, k * f[1] * .65));
+      const lap = e(f[0] * .65, 0, k * f[1] * .65); chain('head', 'ear' + s, e(f[0] * .35, 0, k * f[1] * .35)); chain('ear' + s, 'flap' + s, lap);
+      const o = this.w[B['ear' + s]], t = this.w[B['flap' + s]], low = -.02; // on its back an ear spreads over the floor, not into it
+      if (t.y < low) { const d = t.clone().sub(o), l = d.length(), y = clamp(low - o.y, -l * .98, l * .98), r = Math.sqrt(l * l - y * y) / (Math.hypot(d.x, d.z) || 1), n = V(d.x * r, y, d.z * r); this.q[B['ear' + s]].premultiply(Q().setFromUnitVectors(d.normalize(), n.normalize())); chain('ear' + s, 'flap' + s, lap); }
     }
   }
 

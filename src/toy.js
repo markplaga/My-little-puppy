@@ -34,7 +34,7 @@ const mat = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({ color: c, ro
 // A tennis ball: hold it, throw it, and the puppy brings it back. Rolls and bounces; `mouth` gives the place where it is carried.
 export class Ball {
   constructor(scene) {
-    this.on = false; this.R = .235; this.mouth = null; this.fresh = false; this.pos = V(0, 1, 3); this.vel = V(); this.aim = V(); this.speed = 0; this.cool = 0; this.held = false; this.radius = 4; this.blocks = []; this.N = 1; this.seg = 0;
+    this.on = false; this.R = .235; this.seq = 0; this.remote = false; this.taken = false; this.net = null; this.others = []; this.mouth = null; this.fresh = false; this.pos = V(0, 1, 3); this.vel = V(); this.aim = V(); this.speed = 0; this.cool = 0; this.held = false; this.radius = 4; this.blocks = []; this.N = 1; this.seg = 0;
     const g = this.group = new THREE.Group(); g.visible = false; scene.add(g); const R = this.R, ball = this.ball = new THREE.Group(); g.add(ball);
     const c = document.createElement('canvas'), W = c.width = 512, H = c.height = 256, x = c.getContext('2d'), d = x.createImageData(W, H), h = x.createImageData(W, H); // felt, and the white seam that winds round it
     const seam = Array.from({ length: 400 }, (_, i) => { const t = i / 400 * 2 * Math.PI, a = .75, b = .25; return V(a * Math.cos(t) + b * Math.cos(3 * t), 2 * Math.sqrt(a * b) * Math.sin(2 * t), a * Math.sin(t) - b * Math.sin(3 * t)); });
@@ -42,16 +42,22 @@ export class Ball {
     const tex = q => { const e = document.createElement('canvas'); e.width = W; e.height = H; e.getContext('2d').putImageData(q, 0, 0); return new THREE.CanvasTexture(e); }, map = tex(d); map.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 28), mat(0xffffff, 1, { map, bumpMap: tex(h), bumpScale: 2.5 })); m.castShadow = m.receiveShadow = true; ball.add(m);
   }
   show(v, at) { this.on = v; this.group.visible = v; if (v && at) { this.pos.copy(at); this.vel.set(0, 0, 0); this.held = false; this.mouth = null; this.fresh = false; } }
-  hit(v) { this.cool = .3; if (this.held || this.mouth) return; this.fresh = true; this.vel.set(v.x * 1.15, 2 + v.y * .9, v.z * 1.25); }
-  toss(to, T = .62) { this.held = false; this.mouth = null; this.fresh = true; this.vel.set((to.x - this.pos.x) / T, (this.R - this.pos.y) / T + 21 * T, (to.z - this.pos.z) / T); }
+  // with a friend there is one ball for both. Whoever touched it last moves it (`seq` counts the changes of hands); on the other page it is `remote` and only follows
+  claim() { if (!this.remote) return; this.remote = this.taken = this.held = false; this.net = null; this.seq++; }
+  tell() { const r = x => Math.round(x * 1000) / 1000, { pos: p, vel: v } = this; return [this.seq, +this.on, +this.held, +!!this.mouth, +this.fresh, r(p.x), r(p.y), r(p.z), r(v.x), r(v.y), r(v.z)]; }
+  hear(b, host) { // true when it was news
+    if (b[0] < this.seq || (b[0] === this.seq && !this.remote && host)) return false; const far = !this.net; this.remote = true; this.seq = b[0]; this.mouth = null; this.on = this.group.visible = !!b[1]; this.held = !!b[2]; this.taken = !!b[3]; if (!!b[4] !== this.was) this.fresh = this.was = !!b[4]; this.net = { p: V(b[5], Math.max(this.R, b[6]), b[7]), v: V(b[8], b[9], b[10]), t: 0 }; if (far && !this.group.visible) this.pos.copy(this.net.p); return true;
+  }
+  hit(v) { this.cool = .3; if (this.held || this.mouth || this.taken) return; this.claim(); this.fresh = true; this.vel.set(v.x * 1.15, 2 + v.y * .9, v.z * 1.25); }
+  toss(to, T = .62) { this.claim(); this.held = false; this.mouth = null; this.fresh = true; this.vel.set((to.x - this.pos.x) / T, (this.R - this.pos.y) / T + 21 * T, (to.z - this.pos.z) / T); }
   update(dt, cam, rig) {
     if (!this.on) return; this.cool -= dt; const p = this.pos, v = this.vel, R = this.R, b4 = p.clone(), S = Math.max(1, Math.ceil(dt / .01)), h = dt / S;
-    for (let i = 0; i < S; i++) {
+    if (this.remote && this.net) { const n = this.net; n.t += dt; const q = this.taken && this.palMouth ? this.palMouth() : n.p.clone().addScaledVector(n.v, Math.min(n.t, .15)); q.y = Math.max(R, q.y); p.lerp(q, 1 - Math.exp(-dt * (this.taken ? 40 : 18))); v.copy(n.v); } else for (let i = 0; i < S; i++) {
       if (this.mouth) { p.lerp(this.mouth(), 1 - Math.exp(-h * 45)); v.set(0, 0, 0); } else if (this.held) { p.lerp(this.aim, 1 - Math.exp(-h * 18)); v.set(0, 0, 0); } else {
         v.y -= 42 * h; p.addScaledVector(v, h); if (p.y < R) { p.y = R; if (v.y < -1.4) { this.onbounce?.(-v.y); v.y *= -.62; } else v.y = 0; } if (p.y < R + .02) { const k = Math.exp(-h * 1.1); v.x *= k; v.z *= k; if (Math.hypot(v.x, v.z) < .12) v.x = v.z = 0; }
         const l = Math.hypot(p.x, p.z), m = this.radius + .7; if (l > m) { const nx = p.x / l, nz = p.z / l, d = v.x * nx + v.z * nz; if (d > 0) { p.x = nx * m; p.z = nz * m; v.x -= 1.6 * d * nx; v.z -= 1.6 * d * nz; } }
         for (const b of this.blocks) { const dx = p.x - b[0], dz = p.z - b[1], q = Math.hypot(dx, dz) || 1, r = b[2] + R; if (q < r) { const nx = dx / q, nz = dz / q, d = v.x * nx + v.z * nz; p.x = b[0] + nx * r; p.z = b[1] + nz * r; if (d < 0) { v.x -= 1.6 * d * nx; v.z -= 1.6 * d * nz; } } }
-        if (rig && p.y < 1 && !this.mouth) for (const n of [-.75, -.25, .25]) { const c = rig.local(0, 0, n), dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx, dz) || 1; if (q < .55) { p.x = c.x + dx / q * .55; p.z = c.z + dz / q * .55; v.x += dx / q * .5; v.z += dz / q * .5; } }
+        if (rig && p.y < 1 && !this.mouth) for (const o of [rig, ...this.others]) for (const n of [-.75, -.25, .25]) { const c = o.local(0, 0, n), dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx, dz) || 1; if (q < .55) { p.x = c.x + dx / q * .55; p.z = c.z + dz / q * .55; v.x += dx / q * .5; v.z += dz / q * .5; } }
       }
     }
     const d = p.clone().sub(b4); this.speed += (d.length() / Math.max(dt, .001) - this.speed) * Math.min(1, dt * 10); const flat = Math.hypot(d.x, d.z); if (flat > 1e-5) this.ball.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(d.z, 0, -d.x).normalize(), flat / R)); this.ball.position.copy(p);
