@@ -114,7 +114,7 @@ export class Mind {
     if (this.huntT > 1.5 && random() < dt * .16) return this.start(pick(['bow', 'bark', 'tilt', 'spin', 'jump'])); if (this.huntT > 5 && random() < dt * .25) { b.fresh = true; } // nobody throws? then it plays by itself
   }
   next() {
-    const n = this.a.name; if (this.after) { const q = this.after; this.after = null; return this.start(q[0], q[1]); } if (this.queue.length) { const q = this.queue.shift(); return this.start(q[0], q[1]); } if (this.way) return this.way.next(this);
+    const n = this.a.name; if (this.after) { const q = this.after; this.after = null; return this.start(q[0], q[1]); } if (this.queue.length) { const q = this.queue.shift(); return this.start(q[0], q[1]); } if (this.way?.next) return this.way.next(this);
     if (this.toy?.grab) return this.start('tug');
     if (this.toyOn && this.auto) return this.start(['chomp', 'tug', 'pounce', 'rush', 'trot'].includes(n) ? 'stand' : 'sit', { dur: 6 });
     if (n === 'sleep') { this.queue = [['yawn'], ['stretch']]; return this.start('lie', { dur: 1.2 }); } if (n === 'roll' || n === 'dead') return this.start('lie', { dur: 3 });
@@ -122,7 +122,7 @@ export class Mind {
     if (this.pal?.seen && (this.palT = (this.palT ?? 1) + 1) > 1 && random() < .55) { this.palT = 0; const k = fancy(this); if (!this.palInBed || ['hello', 'sing', 'askplay'].includes(k)) return this.start(k); }
     const w = { sit: 2.2, stand: 1, walk: 3.2, lie: 1.1, splat: .9, stretch: .7, yawn: .5 + (1 - this.energy), roll: .7 * this.love + .2, scratch: .5, shake: .35, bark: .35, sniff: 1.6, chase: .5 * this.play, hop: .8 * this.play * this.energy, bow: .7 * this.play, jump: .4 * this.play, dig: .5, spin: .25, tilt: .7, howl: .08, kiss: .9 * this.love, sleep: this.energy < .35 ? 4 : .12, beg: .25 };
     if (this.bed) { w.splat *= 1.8; w.sleep *= 2; } delete w[n]; if (['walk', 'hop', 'chase'].includes(n)) { delete w.walk; delete w.hop; w.sit *= 2; } if (['lie', 'splat'].includes(n)) { w.stretch *= 2; w.roll *= 2; w.sleep *= 2; }
-    let s = random() * Object.values(w).reduce((x, y) => x + y); for (const k in w) if ((s -= w[k]) < 0) { if (k === 'kiss') { this.queue = [['kiss']]; const c = this.camera.position.clone(); c.y = 0; return this.start('walk', { to: c.setLength(min(this.radius * .8, c.length())) }); } return this.start(k); }
+    let s = random() * Object.values(w).reduce((x, y) => x + y); for (const k in w) if ((s -= w[k]) < 0) { if (k === 'kiss') { this.queue = [['kiss']]; const c = this.camera.position.clone(); c.y = 0; return this.start('walk', { to: this.way ? this.you() : c.setLength(min(this.radius * .8, c.length())) }); } return this.start(k); }
     this.start('sit');
   }
   come() { this.happy(1); this.ask('trot', { to: this.you() }); this.queue = [['kiss']]; }

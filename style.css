@@ -49,7 +49,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 @media(max-height:520px){#dock span{display:none}#hint{bottom:120px}h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#wave.on i,#mic.on{animation:none}*{transition:none!important}}
 
-#top{display:flex;gap:10px;align-items:center}#photo,#noteBtn{width:44px;height:44px;border-radius:50%;background:#2a1d24cc;display:grid;place-items:center}#photo:hover,#noteBtn:hover{background:var(--lift)}
+#top{display:flex;gap:10px;align-items:center}#photo,#noteBtn,#hereBtn{width:44px;height:44px;border-radius:50%;background:#2a1d24cc;display:grid;place-items:center}#photo:hover,#noteBtn:hover,#hereBtn:hover{background:var(--lift)}
 .toys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.toys button{background:var(--lift);border-radius:16px;min-height:84px;padding:12px 8px;display:grid;justify-items:center;align-content:center;gap:7px;font-size:15px}.toys svg{width:30px;height:30px}.toys button:hover,.toys .on{background:var(--pink);color:var(--on)}.tip{margin:12px 2px 0;color:var(--dim);font-size:15px}
 @media(min-width:1000px){#sheet .toys{grid-template-columns:1fr}#sheet .toys button{grid-template-columns:auto 1fr;justify-items:start;align-items:center;min-height:56px;padding:8px 16px}}
 #shot{border:0;padding:0;background:none;color:var(--ink);max-width:min(92vw,900px)}#shot::backdrop{background:#1a0f14b0}#shot[open]{display:grid;justify-items:center;gap:14px}#shotImg{display:block;max-width:100%;max-height:74vh;box-shadow:0 14px 40px #0008;transform:rotate(-1.2deg)}#shot>div{display:flex;gap:10px}#shot a,#shot div button{min-height:46px;padding:0 22px;border-radius:23px;display:grid;place-items:center;text-decoration:none;font-weight:600;background:var(--lift);color:var(--ink)}#shot a{background:var(--pink);color:var(--on)}
@@ -79,3 +79,8 @@ body:has(#note[open]) footer,body:has(#note[open]) #hint,body:has(#note[open]) .
 @media(max-width:460px){#diary .paper{padding:28px 22px 24px;font-size:22px}#diaryList li{grid-template-columns:112px 1fr;gap:12px}#diaryList img{width:112px}}
 @media(max-height:520px){#walkbar span{display:none}}
 @media(min-width:1000px){.pals .cards{grid-template-columns:1fr 1fr!important}.outs button{aspect-ratio:1.25}.skies{grid-template-columns:1fr 1fr}}
+
+/* your own room, through the camera */
+.eye{position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none}#hereBtn span{display:none}.walking #hereBtn{display:none}
+.here #walkBtn,.here #dock #friend,.here #dock [data-tab=places],.here #dock [data-tab=light]{display:none}.here #dock{grid-template-columns:repeat(4,minmax(0,1fr))}.here #hereBtn{display:flex;align-items:center;gap:7px;width:auto;padding:0 17px 0 13px;border-radius:22px;background:var(--pink);color:var(--on);font-weight:600}.here #hereBtn span{display:inline}
+.mine{display:block;width:100%;min-height:48px;margin-bottom:10px;border-radius:24px;background:var(--pink);color:var(--on);font-weight:600}

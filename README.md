@@ -20,12 +20,25 @@ A lifelike 3D puppy that keeps you company, in the browser. Stroke it, talk to i
 - **Five puppies.** Biscuit, a golden retriever; Waffles, a tricolor beagle; Charlie, a chestnut and white Cavalier King Charles spaniel; Koda, a husky with ice-blue eyes; and Pepper, a black labrador.
 - **Invite a kitten.** Tap **Friend** and pick one of four from My little kitten. It puffs up first and the puppy lies down to look small; then they sniff noses, play tag and cuddle up. The kitten has its own mind and may ambush that wagging tail. Stroke it, share the toys, or call it by name: “Juniper, roll over”. No second person needed.
 - **Invite a friend.** Two people, each on their own device with their own puppy, in the same place. See below.
+- **See it in your own room.** Tap the paw in a frame at the top and point your phone at the floor. See below.
 - **Go for a walk.** Put the leash on and head out: town, country lane, woods or seaside, in sun, rain, snow or wind. See below.
 - **Six places.** Lounge, log cabin, fireside, meadow, loft and a terrace in Venice. In the cabin the puppy has its own bed by the fire: it walks in, turns round and settles down to sleep. Tap the bed to send it there.
 - **Your own light.** Time of day, sun direction, brightness, warmth and lamps.
 - **Take its photo** with the camera button and save it.
 
 It remembers you between visits, on your own device.
+
+## In your own room
+
+Tap the button with a paw in a frame (or **Places**, then **See it in your own room**), allow the camera, and point the phone at the floor. The puppy sits there, with a shadow, and stays put while you tilt and turn.
+
+![Biscuit sitting on a rug, as on a phone (the floor is a test picture)](docs/room.webp)
+
+- Tap the floor to call it there, pinch to make it the right size, stroke it, throw the ball, ask for tricks, take its photo.
+- It goes darker or warmer with the light in the room, and comes along when you turn away.
+- It feels the phone turn, but not you walking: when you step to another spot, it moves with you. It can't hide behind furniture either.
+- Without a motion sensor, such as on a laptop, drag to line it up with the floor.
+- The camera picture stays on your device. The page needs https, and a Claude artifact may not allow the camera.
 
 ## Out for a walk
 
@@ -66,7 +79,7 @@ Add this to the address, and the puppy arrives in a white box tied with a red ve
 
 ```
 npm start     # then open http://localhost:8000
-npm test      # runs every trick, five minutes of free play, the toys, the talk, all six places, the walks, two puppies together and a visiting kitten
+npm test      # runs every trick, five minutes of free play, the toys, the talk, all six places, your own room with a made-up camera, the walks, two puppies together and a visiting kitten
 ```
 
 There is no build step: the page is plain files. To put it online with GitHub Pages, open Settings, then Pages, and choose the default branch and the root folder. The test needs Playwright.
