@@ -306,7 +306,7 @@ export function buildPuppy(kind, { strands = 160000, cell = .021 } = {}) {
   /* bones, objects */
   const bones = BONES.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
   const inv = BONES.map(n => new THREE.Matrix4().makeTranslation(...JOINTS[n].map(v => -v))), skeleton = new THREE.Skeleton(bones, inv);
-  const U = { uTime: { value: 0 }, uTouch: { value: new THREE.Vector4(0, -9, 0, 0) }, uStroke: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uPix: { value: .001 }, uSwell: { value: 0 }, uTongue: { value: 0 }, uGloss: { value: o.gloss ?? 0 }, uWide: { value: sqrt(130000 / strands) } };
+  const U = { uTime: { value: 0 }, uTouch: { value: new THREE.Vector4(0, -9, 0, 0) }, uStroke: { value: new THREE.Vector3() }, uWind: { value: new THREE.Vector3() }, uPix: { value: .001 }, uSwell: { value: 0 }, uTongue: { value: 0 }, uGloss: { value: o.gloss ?? 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uWide: { value: sqrt(130000 / strands) } };
   const group = new THREE.Group(); group.name = kind;
   const skin = new THREE.SkinnedMesh(geo, skinMaterial(U)); skin.bind(skeleton, new THREE.Matrix4()); skin.castShadow = true; skin.receiveShadow = true; skin.customDepthMaterial = depthMaterial(U); skin.frustumCulled = false;
   const hair = new THREE.SkinnedMesh(fg, furMaterial(U)); hair.bind(skeleton, new THREE.Matrix4()); hair.receiveShadow = true; hair.frustumCulled = false; hair.renderOrder = 1;

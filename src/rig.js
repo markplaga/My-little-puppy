@@ -29,7 +29,7 @@ export class Rig {
     this.pos = V(); this.heading = 0; this.time = 0; this.breath = 0; this.breathRate = 1; this.blink = 0; this.nextBlink = 2; this.pupil = .4; this.pupilT = .4; this.gaze = V(); this.gazeW = 0;
     this.q = BONES.map(Q); this.w = BONES.map(() => V()); this.scale = BONES.map(() => 1);
     this.feet = Object.fromEntries(LEGS.map(l => [l, { at: V(), from: V(), to: V(), s: 1, dur: .2, lift: .1, air: 0, vel: V() }]));
-    this.gait = null; this.lag = 0; this.tailLag = 0; this.lastHeading = 0; this.twL = 0; this.twR = 0; this.nextTw = 1;
+    this.gait = null; this.gust = 0; this.lag = 0; this.tailLag = 0; this.lastHeading = 0; this.twL = 0; this.twR = 0; this.nextTw = 1;
     this.bi = {};
     for (const s of ['L', 'R']) {
       const back = V(0, 0, -1), fwd = V(0, 0, 1);
@@ -157,7 +157,7 @@ export class Rig {
   // hanging ears: two loose joints that gravity pulls down in the room, and that every turn and hop of the head throws about
   flop(p, chain, hq, e) {
     const T = this.time, dt = clamp(T - this.solved, 0, .05), at = this.w[B.head]; this.solved = T;
-    if (dt > 0) { const v = at.clone().sub(this.headAt).divideScalar(dt), acc = v.clone().sub(this.headVel).divideScalar(dt); if (v.length() > 40) { v.set(0, 0, 0); acc.set(0, 0, 0); } this.headAt.copy(at); this.headVel.lerp(v, .5); this.pull.lerp(V(0, -1, 0).addScaledVector(acc.clampLength(0, 110), -1 / 98), Math.min(1, dt * 25)); }
+    if (dt > 0) { const v = at.clone().sub(this.headAt).divideScalar(dt), acc = v.clone().sub(this.headVel).divideScalar(dt); if (v.length() > 40) { v.set(0, 0, 0); acc.set(0, 0, 0); } this.headAt.copy(at); this.headVel.lerp(v, .5); this.pull.lerp(V(-this.gust * .75, -1, this.gust * .2).addScaledVector(acc.clampLength(0, 110), -1 / 98), Math.min(1, dt * 25)); }
     const g = this.pull.clone().applyQuaternion(hq.clone().invert());
     for (const [s, k] of [['L', 1], ['R', -1]]) {
       const f = this.flaps[s], tw = this['tw' + s], sx = clamp(Math.atan2(-g.z, Math.max(-g.y, .15)), -.75, .75) + p.earB * .35 + tw * .2, sz = clamp(Math.atan2(g.x * k, -g.y), -.05, 1.5) + Math.max(0, -p.earB) * .5 + tw * .25 + p['ear' + s] * .7;

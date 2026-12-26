@@ -3,11 +3,11 @@ import * as THREE from 'three';
 export class Lens {
   constructor(renderer) {
     this.r = renderer; this.taps = 28; this.rt = null; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { TAPS: 28 }, uniforms: { tC: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 400 }, focus: { value: 8 }, maxR: { value: 14 }, tint: { value: new THREE.Vector3(1, 1, 1) }, seed: { value: 0 }, asp: { value: 1 } },
+    this.m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { TAPS: 28 }, uniforms: { tC: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 400 }, focus: { value: 8 }, blur: { value: 1 }, maxR: { value: 14 }, tint: { value: new THREE.Vector3(1, 1, 1) }, seed: { value: 0 }, asp: { value: 1 } },
       vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-      fragmentShader: `varying vec2 u; uniform sampler2D tC, tD; uniform vec2 px; uniform float near, far, focus, maxR, seed, asp; uniform vec3 tint;
+      fragmentShader: `varying vec2 u; uniform sampler2D tC, tD; uniform vec2 px; uniform float near, far, focus, blur, maxR, seed, asp; uniform vec3 tint;
         float Z(vec2 p){ float d = texture2D(tD, p).x; return near * far / (far - d * (far - near)); }
-        float coc(float z){ float a = abs(1. - focus / z); return clamp((a - .16) * 1.35, 0., 1.) * (z < focus ? .7 : 1.); }
+        float coc(float z){ float a = abs(1. - focus / z); return clamp((a - .16) * 1.35, 0., 1.) * (z < focus ? .7 : blur); }
         float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
         void main(){
           float z = Z(u), c = coc(z); vec3 sum = min(texture2D(tC, u).rgb, vec3(14.)); float w = 1.;

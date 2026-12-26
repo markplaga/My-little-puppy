@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 // Hair lighting: soft wrapped diffuse, two highlights across the strand (Kajiya-Kay), and light glowing through from behind.
 const HAIR = /* glsl */`
-varying vec3 vT; varying float vTip; varying float vK; uniform float uGloss;
+varying vec3 vT; varying float vTip; varying float vK; uniform float uGloss, uWet, uSnow;
 #undef RE_Direct
 void RE_Direct_Hair(const in IncidentLight L, const in vec3 P, const in vec3 N, const in vec3 V, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o){
   float nl = dot(N, L.direction), w = clamp((nl + .5) / 1.5, 0., 1.); w = mix(w, w*w, .5);
@@ -11,7 +11,7 @@ void RE_Direct_Hair(const in IncidentLight L, const in vec3 P, const in vec3 N, 
   vec3 T = normalize(vT), H = normalize(L.direction + V);
   float a = dot(T, H) + .06, b = dot(T, H) - .10, s = smoothstep(-.1, .5, nl) * vTip;
   float s1 = pow(max(0., 1. - a*a), 48.), s2 = pow(max(0., 1. - b*b), 14.);
-  o.directSpecular += L.color * s * (s1 * .020 + s2 * (.10 * m.diffuseColor + uGloss * vec3(.030, .031, .036)));
+  o.directSpecular += L.color * s * (s1 * .020 + s2 * (.10 * m.diffuseColor + uGloss * vec3(.030, .031, .036) + uWet * vec3(.085, .09, .10)));
   float thru = pow(clamp(dot(V, -L.direction), 0., 1.), 3.) * vTip * smoothstep(1., .15, abs(dot(N, V)));
   o.directDiffuse += L.color * thru * .42 * sqrt(m.diffuseColor) * (1. - .5*step(.5, vK));
 }
@@ -25,10 +25,10 @@ export function furMaterial(U, lid) { // lid: { uS, uOpen, uR } for the short fu
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       ${lid ? 'uniform mat4 uS; uniform float uOpen, uR;' : ''}
       attribute vec3 aRoot; attribute vec4 aN; attribute vec4 aD; attribute vec4 aP; attribute vec4 aC;
-      uniform float uTime, uPix, uWide, uSwell; uniform vec4 uTouch; uniform vec3 uStroke, uWind;
+      uniform float uTime, uPix, uWide, uSwell, uSnow; varying float vSn; uniform vec4 uTouch; uniform vec3 uStroke, uWind;
       varying vec3 vT; varying float vTip; varying float vK; varying vec3 vC; varying float vR, vA;`)
       .replace('#include <beginnormal_vertex>', `
-        float t = position.y, kd = aN.w * 3.175; vK = kd; vR = aP.y; vTip = t; vC = aC.rgb * aC.rgb;
+        float t = position.y, kd = aN.w * 3.175; vK = kd; vR = aP.y; vTip = t; vC = aC.rgb * aC.rgb; vSn = 0.;
         ${lid ? `float la = aRoot.x, up = aRoot.y, lt = aRoot.z, arc = max(0., 1. - la*la);
         float edg = up > 0. ? mix(-.20*arc, .98*pow(arc + 1e-5, .72) - .02, uOpen) : mix(-.22*arc, -.86*pow(arc + 1e-5, .55), uOpen);
         float el = mix(edg, up * 1.45, pow(lt, 1.2)), az = la * 1.16, rr = uR * (1.022 + .075 * smoothstep(.05, .5, lt) * (1. - smoothstep(.55, 1.2, lt)));
@@ -56,7 +56,7 @@ export function furMaterial(U, lid) { // lid: { uS, uOpen, uR } for the short fu
         float wd = kd > .5 ? (.0025 * (1. - t * .85)) : .0052 * uWide * aP.z * (1. - pow(t, 1.8) * .85);
         float wm = dst * uPix * (kd > .5 ? .85 : .62); vA = min(1., wd / wm) * (kd > .5 ? 1.6 : 1. - .75 * smoothstep(.5, 1., t)) + (aP.w - .5) * (kd > .5 ? 0. : .24); if (kd > .5) vA = max(vA, .52); wd = max(wd, wm);
         Pp += Sd * position.x * wd * .5;
-        vT = normalize(mat3(viewMatrix) * Tn);
+        vT = normalize(mat3(viewMatrix) * Tn); vSn = kd > .5 ? 0. : uSnow * smoothstep(.45, .95, Nn.y) * step(fract(aP.y * 7.31 + aP.w * 3.7), uSnow * .75) * smoothstep(.35, .8, t);
         vec3 fc = normalize(cross(Sd, Tn)); if (dot(fc, Vv) < 0.) fc = -fc;
         vec3 objectNormal = normalize(Nn * .86 + fc * .16 + Tn * .14 + Sd * position.x * .07);
         if (kd > .5) objectNormal = normalize(Nn + Vv);`)
@@ -64,10 +64,10 @@ export function furMaterial(U, lid) { // lid: { uS, uOpen, uR } for the short fu
     // the block above already declared the bone matrices
     const i = s.vertexShader.indexOf('#include <skinbase_vertex>'), j = s.vertexShader.lastIndexOf('#include <skinbase_vertex>');
     if (j > i) s.vertexShader = s.vertexShader.slice(0, j) + s.vertexShader.slice(j + 26);
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + HAIR + 'varying vec3 vC; varying float vR, vA;')
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + HAIR + 'varying vec3 vC; varying float vR, vA, vSn;')
       .replace('#include <color_fragment>', `
         float ao = vK > .5 ? 1. : mix(.50, 1.05, smoothstep(0., .7, vTip)) * (.92 + .16 * vR);
-        diffuseColor.rgb = pow(vC, vec3(mix(1.18, .94, vTip))) * ao * (1. - .10 * smoothstep(.62, .95, vTip) * step(vR, .3) * (1. - vK)); diffuseColor.a = clamp(vA, 0., 1.);`)
+        diffuseColor.rgb = pow(vC, vec3(mix(1.18, .94, vTip))) * ao * (1. - .10 * smoothstep(.62, .95, vTip) * step(vR, .3) * (1. - vK)); diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .42 * uWet * (1. - vK)), vec3(.80, .84, .90), vSn); diffuseColor.a = clamp(vA, 0., 1.);`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.indirectDiffuse *= 1. + .75 * (1. - vK) * vTip * pow(1. - abs(dot(normal, geometryViewDir)), 2.);`) // down at the edges catches light
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;');

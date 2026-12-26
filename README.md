@@ -20,11 +20,28 @@ A lifelike 3D puppy that keeps you company, in the browser. Stroke it, talk to i
 - **Five puppies.** Biscuit, a golden retriever; Waffles, a tricolor beagle; Charlie, a chestnut and white Cavalier King Charles spaniel; Koda, a husky with ice-blue eyes; and Pepper, a black labrador.
 - **Invite a kitten.** Tap **Friend** and pick one of four from My little kitten. It puffs up first and the puppy lies down to look small; then they sniff noses, play tag and cuddle up. The kitten has its own mind and may ambush that wagging tail. Stroke it, share the toys, or call it by name: “Juniper, roll over”. No second person needed.
 - **Invite a friend.** Two people, each on their own device with their own puppy, in the same place. See below.
+- **Go for a walk.** Put the leash on and head out: town, country lane, woods or seaside, in sun, rain, snow or wind. See below.
 - **Six places.** Lounge, log cabin, fireside, meadow, loft and a terrace in Venice. In the cabin the puppy has its own bed by the fire: it walks in, turns round and settles down to sleep. Tap the bed to send it there.
 - **Your own light.** Time of day, sun direction, brightness, warmth and lamps.
 - **Take its photo** with the camera button and save it.
 
 It remembers you between visits, on your own device.
+
+## Out for a walk
+
+Tap **Walk**, choose where to go and what the weather is like, and put the leash on.
+
+![A child kneeling in the snowy woods to stroke Biscuit](docs/walk-snow.webp)
+![Charlie the Cavalier meeting another puppy on a windy country lane](docs/walk-country.webp)
+![Biscuit jumping in a puddle on a rainy street](docs/walk-rain.webp)
+
+- **You lead.** Stop, walk or run. Tap ahead and the puppy runs there; drag to look around. You can also say it: "run", "wait", "go home". Tricks work outside too.
+- **You meet others.** People on their own walks, some with a dog. Say hello and let the dogs play, let someone stroke your puppy or give it a treat, race a jogger, or walk on by.
+- **Things happen.** Puddles, leaf heaps, a runaway hat, a snowman, squirrels, ducks crossing, pigeons, a crab, a butterfly, a very good stick. You choose what to do each time.
+- **The weather matters.** Rain wets the coat and brings out umbrellas, snow settles on the fur and keeps paw prints, wind blows ears and leaves about.
+- **A diary.** Back home, a page with photos shows what you did together.
+
+A walk is for one person and their puppy. If a friend has joined, say goodbye first. A visiting kitten waits at home.
 
 ## Two puppies, two people
 
@@ -49,7 +66,7 @@ Add this to the address, and the puppy arrives in a white box tied with a red ve
 
 ```
 npm start     # then open http://localhost:8000
-npm test      # runs every trick, five minutes of free play, the toys, the talk, all six places, two puppies together and a visiting kitten
+npm test      # runs every trick, five minutes of free play, the toys, the talk, all six places, the walks, two puppies together and a visiting kitten
 ```
 
 There is no build step: the page is plain files. To put it online with GitHub Pages, open Settings, then Pages, and choose the default branch and the root folder. The test needs Playwright.
@@ -69,4 +86,6 @@ There is no build step: the page is plain files. To put it online with GitHub Pa
 - three.js 0.170 (MIT). PeerJS 1.5.5 (MIT), loaded only when you invite or join a friend.
 - Furniture, surfaces: Poly Haven, CC0, through the `fitout-assets` package.
 - Surroundings: CC0 HDRIs through `@pmndrs/assets`; the city loft photo is the owner's own.
+- Tree leaves and bark: [EZ-Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, MIT (`assets/walk/LICENSE`). Its bark comes from texturecan.com and Poly Haven.
+- The streets, people, other animals and weather on walks are made in code.
 - The puppy, its rig, movement and sounds are made in code.

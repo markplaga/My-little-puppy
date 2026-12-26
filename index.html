@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pocket puppy</title>
-<meta name="claude:search" content="A lifelike 3D pet puppy that keeps you company. Talk to it and it barks, wags and thinks in thought bubbles; stroke its fur, throw a ball for it to fetch, play tug with a rope, ask for two dozen tricks, choose a golden retriever, beagle, Cavalier King Charles spaniel, husky or black labrador, visit six places and change the light, and invite a friend whose own puppy joins yours in the same place. A virtual pet, dog simulator or companion.">
+<meta name="claude:search" content="A lifelike 3D pet puppy that keeps you company. Talk to it and it barks, wags and thinks in thought bubbles; stroke its fur, throw a ball for it to fetch, play tug with a rope, ask for two dozen tricks, choose a golden retriever, beagle, Cavalier King Charles spaniel, husky or black labrador, visit six places and change the light, take it for a walk on the leash through town, country, woods or along the sea in sun, rain, snow or wind, and invite a friend whose own puppy joins yours in the same place. A virtual pet, dog simulator or companion.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600&family=Figtree:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -18,18 +18,22 @@
 
 <header>
   <div id="who"><h1 id="name">Biscuit</h1><p><span id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="mood">Sitting</span></p><p id="palLine" hidden></p></div>
-  <div id="top"><button id="noteBtn" aria-label="Read the note" hidden><svg viewBox="0 0 24 24"><path d="M3.500 6h17v12.500h-17zM3.500 7l8.500 6.500L20.500 7"/></svg></button><button id="photo" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><claude-share></claude-share></div>
+  <div id="top"><button id="walkBtn" aria-label="Go for a walk"><svg viewBox="0 0 24 24"><circle cx="17.500" cy="6.500" r="3"/><path d="M15.500 8.800C13 12 12.500 9 9.500 11.500S9 17 5.500 19"/><circle cx="4.500" cy="19.500" r="1"/></svg><span>Walk</span></button><button id="noteBtn" aria-label="Read the note" hidden><svg viewBox="0 0 24 24"><path d="M3.500 6h17v12.500h-17zM3.500 7l8.500 6.500L20.500 7"/></svg></button><button id="photo" aria-label="Take a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><claude-share></claude-share></div>
 </header>
 
 <div id="bubble" class="bubble" role="status" aria-live="polite" hidden><span id="think"></span><i class="d1"></i><i class="d2"></i></div>
+<div id="bubble3" class="bubble said" role="status" aria-live="polite" hidden><span id="said"></span></div>
 <div id="bubble2" class="bubble pal" aria-hidden="true" hidden><span id="think2"></span><i class="d1"></i><i class="d2"></i></div>
 <p id="hint" hidden></p>
 
 <button id="unwrap" hidden>Open your present</button>
 <dialog id="note" aria-label="A note for you"><div class="paper"><p id="noteTo"></p><p id="noteText"></p><p id="noteFrom"></p></div><button id="noteClose" autofocus>Meet your puppy</button><button id="rewrap">Wrap it up again</button></dialog>
+<div id="gate" hidden><p id="gateText"></p><i><b id="gateBar"></b></i></div>
+<dialog id="diary" aria-label="Your walk"><div class="paper"><h2 id="diaryName"></h2><p id="diaryLine"></p><ol id="diaryList"></ol></div><button id="diaryClose" autofocus>Home sweet home</button></dialog>
 <dialog id="shot" aria-label="Your photo"><img id="shotImg" alt="The photo you just took"><div><a id="shotSave">Save photo</a><button id="shotClose">Close</button></div></dialog>
 
 <footer>
+  <section id="ask" hidden aria-live="polite"><p id="askText"></p><div id="askOpts"></div></section>
   <section id="sheet" hidden aria-live="off"></section>
   <form id="talk" autocomplete="off">
     <button type="button" id="mic" aria-label="Speak to the puppy" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
@@ -44,6 +48,14 @@
     <button data-tab="places" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg><span>Places</span></button>
     <button data-tab="light" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/></svg><span>Light</span></button>
     <button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3.500l4.500 4V6L7.500 10z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Sound</span></button>
+  </nav>
+  <nav id="walkbar" aria-label="Walk">
+    <button data-pace="stop" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg><span>Stop</span></button>
+    <button data-pace="walk" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span>Walk</span></button>
+    <button data-pace="run" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5.500 6l6 6-6 6M12.500 6l6 6-6 6"/></svg><span>Run</span></button>
+    <button data-tab="acts" aria-expanded="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.500" rx="4.200" ry="3.600"/><circle cx="6" cy="11" r="1.700"/><circle cx="9.800" cy="7" r="1.800"/><circle cx="14.200" cy="7" r="1.800"/><circle cx="18" cy="11" r="1.700"/></svg><span>Tricks</span></button>
+    <button id="sound2" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h3.500l4.500 4V6L7.500 10z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span>Sound</span></button>
+    <button id="goHome"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg><span>Go home</span></button>
   </nav>
 </footer>
 <script type="module" src="src/app.js"></script>

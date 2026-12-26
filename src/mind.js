@@ -1,4 +1,4 @@
-// Moods, attention and choices. Runs the current action, walks and trots, watches you or the toy, and decides what to do next.
+// Moods, attention and choices. On a walk `way` (src/walk.js) says where it may go and what comes next. Runs the current action, walks and trots, watches you or the toy, and decides what to do next.
 import * as THREE from 'three';
 import { ACTIONS, pose } from './actions.js';
 import { REST } from './rig.js';
@@ -29,7 +29,7 @@ export class Mind {
   }
   // what the person asked for: finish neatly, then do it
   ask(name, o = {}) { this.queue = []; const lying = ['sleep', 'roll', 'dead'].includes(this.a.name) && !['sleep', 'roll', 'dead'].includes(name); if (lying && this.a.t > 1) { this.start('lie', { dur: .8 }); this.queue = [[name, o]]; } else this.start(name, { asked: true, ...o }); this.thoughtT = max(this.thoughtT, 3); }
-  spot() { for (let i = 0; i < 30; i++) { const a = random() * 2 * PI, r = this.radius * (.25 + .75 * random()), p = V(sin(a) * r, 0, cos(a) * r); if (p.distanceTo(this.rig.pos) > 1.2 && !this.blocks.some(b => hypot(p.x - b[0], p.z - b[1]) < b[2] + .9)) return p; } return V(); }
+  spot() { if (this.way) return this.way.spot(); for (let i = 0; i < 30; i++) { const a = random() * 2 * PI, r = this.radius * (.25 + .75 * random()), p = V(sin(a) * r, 0, cos(a) * r); if (p.distanceTo(this.rig.pos) > 1.2 && !this.blocks.some(b => hypot(p.x - b[0], p.z - b[1]) < b[2] + .9)) return p; } return V(); }
   say(k) { this.voice?.[k]?.(); } happy(x) { this.joy = max(this.joy, x); }
 
   /* toy, as the puppy sees it */
@@ -52,12 +52,12 @@ export class Mind {
       jump: run ? max(0, sin(ph - .6)) * .10 : 0, tailP: run ? .25 : .62, tailC: run ? .1 : 1.0, tailW: .14, neckF: .04 + .02 * sin(ph * 2), headP: .02 * sin(ph * 2 + 1), headFree: 0, z: 0, x: 0, neckP: 0, headR: 0, earB: 0, jaw: 0, tongue: 0 }); // everything that attend() adds to has to start from rest again
     for (const k of ['hipY', 'chestY', 'arch', 'roll', 'bendY', 'twist', 'jump']) r.rate[k] = 18;
   }
-  slide(d) { const r = this.rig; r.pos.addScaledVector(r.fwd, d); const l = hypot(r.pos.x, r.pos.z), R = this.radius + .8; if (this.a.out) return; if (l > R) r.pos.multiplyScalar(R / l); for (const b of this.blocks) { if (b.bed && this.a.free) continue; const dx = r.pos.x - b[0], dz = r.pos.z - b[1], q = hypot(dx, dz) || 1, m = b[2] + .65; if (q < m) { const o = min(m, q + (this.pal ? max(.2, abs(d)) : 9)); r.pos.x = b[0] + dx / q * o; r.pos.z = b[1] + dz / q * o; } } }
+  slide(d) { const r = this.rig; r.pos.addScaledVector(r.fwd, d); const l = hypot(r.pos.x, r.pos.z), R = this.radius + .8; if (this.a.out) return; if (this.way) return this.way.hold(r.pos); if (l > R) r.pos.multiplyScalar(R / l); for (const b of this.blocks) { if (b.bed && this.a.free) continue; const dx = r.pos.x - b[0], dz = r.pos.z - b[1], q = hypot(dx, dz) || 1, m = b[2] + .65; if (q < m) { const o = min(m, q + (this.pal ? max(.2, abs(d)) : 9)); r.pos.x = b[0] + dx / q * o; r.pos.z = b[1] + dz / q * o; } } }
   // two animals never stand in one another: each moves itself out of the way
   shove(dt) {
     if (!this.pal || this.a.free || this.a.out || !this.pal.seen) return; const r = this.rig, P = this.pal.rig, BODY = [[-.55, .42], [.1, .42], [.75, .40], [1.35, .34]]; let x = 0, z = 0, deep = 0; if (hypot(r.pos.x - P.pos.x, r.pos.z - P.pos.z) > 3.6) return;
     for (const [i, ri] of BODY) for (const [j, rj] of BODY) { const p = r.local(0, 0, i), q = P.local(0, 0, j), dx = p.x - q.x, dz = p.z - q.z, d = hypot(dx, dz) || .01, o = ri + rj - d; if (o > deep) { deep = o; x = dx / d * o; z = dz / d * o; } }
-    if (deep < (this.a.def.move ? .01 : .12)) return; const k = min(1, dt * (this.a.def.move ? 22 : 9)), c = .22 / max(.22, deep * k); r.pos.x += (x || .01) * k * c; r.pos.z += z * k * c; const l = hypot(r.pos.x, r.pos.z), R = this.radius + .8; if (l > R) { r.pos.x *= R / l; r.pos.z *= R / l; }
+    if (deep < (this.a.def.move ? .01 : .12)) return; const k = min(1, dt * (this.a.def.move ? 22 : 9)), c = .22 / max(.22, deep * k); r.pos.x += (x || .01) * k * c; r.pos.z += z * k * c; if (this.way) return this.way.hold(r.pos); const l = hypot(r.pos.x, r.pos.z), R = this.radius + .8; if (l > R) { r.pos.x *= R / l; r.pos.z *= R / l; }
   }
   go(to, kind, top, a) { // returns the distance left
     const r = this.rig, d = V().subVectors(to, r.pos); d.y = 0; const dist = d.length(), want = Math.atan2(d.x, d.z);
@@ -67,7 +67,7 @@ export class Mind {
     this.gait(kind, max(.35, a.v)); r.set({ bendY: r.t.bendY + clamp(off, -1, 1) * .5, headY: clamp(off * .6, -.6, .6) }); this.slide(a.v * a.dt); return dist;
   }
   // where to bring things and be told how good one is: in front of the person
-  you(k = .6) { const c = this.camera.position.clone(); c.y = 0; return c.setLength(min(this.radius * .85, c.length() * k)); }
+  you(k = .6) { if (this.way) return this.way.you(); const c = this.camera.position.clone(); c.y = 0; return c.setLength(min(this.radius * .85, c.length() * k)); }
   stroll(a) { a.to ??= this.spot(); const d = this.go(a.to, 'walk', 1.35, a); return d < .3 || a.t > 9; }
   zoom(a) { if (a.first) { a.n = 0; a.to = this.spot(); } const d = this.go(a.to, 'run', 6, a); this.rig.pupilT = 1; if (d < .8 || a.t > (a.last ?? 0) + 2) { a.last = a.t; a.n++; a.to = this.spot(); } return a.t > (a.dur ?? 5); }
 
@@ -114,7 +114,7 @@ export class Mind {
     if (this.huntT > 1.5 && random() < dt * .16) return this.start(pick(['bow', 'bark', 'tilt', 'spin', 'jump'])); if (this.huntT > 5 && random() < dt * .25) { b.fresh = true; } // nobody throws? then it plays by itself
   }
   next() {
-    const n = this.a.name; if (this.after) { const q = this.after; this.after = null; return this.start(q[0], q[1]); } if (this.queue.length) { const q = this.queue.shift(); return this.start(q[0], q[1]); }
+    const n = this.a.name; if (this.after) { const q = this.after; this.after = null; return this.start(q[0], q[1]); } if (this.queue.length) { const q = this.queue.shift(); return this.start(q[0], q[1]); } if (this.way) return this.way.next(this);
     if (this.toy?.grab) return this.start('tug');
     if (this.toyOn && this.auto) return this.start(['chomp', 'tug', 'pounce', 'rush', 'trot'].includes(n) ? 'stand' : 'sit', { dur: 6 });
     if (n === 'sleep') { this.queue = [['yawn'], ['stretch']]; return this.start('lie', { dur: 1.2 }); } if (n === 'roll' || n === 'dead') return this.start('lie', { dur: 3 });
