@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { ACTIONS, pose } from './actions.js';
 import { KEYS, LEGS } from './rig.js';
 import { MOUTH as MO } from './puppy.js';
-import { B, JOINTS } from './skeleton.js';
+import { JOINTS } from './skeleton.js';
 const { sin, cos, PI, max, min, abs, random, hypot, exp } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => min(b, max(a, x)), wrap = a => Math.atan2(sin(a), cos(a)), pick = a => a[random() * a.length | 0];
 const MOUTH = MO.map((v, i) => v - JOINTS.head[i]), LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PREFIX = 'pocket-puppy-', VERSION = 1;
 export const tidy = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -78,7 +78,7 @@ const facing = (a, at, rate = 4) => { const r = a.rig, d = wrap(Math.atan2(at.x 
 const upTo = (a, kind = 'trot', v = 2.8) => { const m = a.mind, n = nose(m.pal).setY(0), d = m.rig.pos.clone().sub(n).setY(0); if (d.length() < .1) d.set(0, 0, 1); return m.go(n.addScaledVector(d.normalize(), 1.98), kind, v, a); };
 // nose to nose: small quick sniffs, or a lick
 function noses(a, t, D) {
-  const { rig: r, mind: m } = a, down = ['lie', 'splat'].includes(a.p), s = pose(a.p), on = ss(0, .4, t) * ss(D, D - .5, t), c = sin(t * 15), k = a.lick ? max(0, sin(t * 8.5)) : 0; still(r); m.happy(1); if (!down) facing(a, m.pal.rig.w[B.head]);
+  const { rig: r, mind: m } = a, down = ['lie', 'splat'].includes(a.p), s = pose(a.p), on = ss(0, .4, t) * ss(D, D - .5, t), c = sin(t * 15), k = a.lick ? max(0, sin(t * 8.5)) : 0; still(r); m.happy(1); if (!down) facing(a, m.pal.rig.at('head'));
   if (!a.lick && on > .8 && (a.mem.n ??= 0) < t - .55) { a.mem.n = t; m.say('huff'); }
   r.set({ ...s, neckF: (.10 + .03 * sin(t * 2.1)) * on, headP: (a.lick ? .10 + .14 * k : .03 * c) * on, headR: .16 * sin(t * 1.7) * on, jaw: a.lick ? (.16 + .14 * k) * on : 0, tongue: 1.1 * k * on, earB: a.lick ? .3 * on : -.1, tailP: down ? s.tailP : .62, lidL: a.lick ? .55 : .92, lidR: a.lick ? .55 : .92 }); return t > D || gap(m) > 4.6;
 }
@@ -106,12 +106,15 @@ export const PAL = ['hello', 'lick', 'askplay', 'tag', 'cuddle', 'sing'];
 // what the other puppy just asked for, and how this one answers
 export function answer(m, k, n) {
   const a = m.a, busy = !m.pal || m.petting || ['wrapped', 'unbox', 'bedin', 'bedout', 'eat', 'tug', 'fetch'].includes(a.name) || (a.asked && a.t < 3 && !a.def.pal), low = ['lie', 'splat', 'sleep', 'cuddle'].includes(a.name); if (busy) return; n = clamp(n | 0, 0, 4); m.watch = 'pal'; m.watchT = 6;
+  if (k === 'hiss') { m.joy = .1; m.say('whine'); if (!low) m.start('lie', { dur: 4.5 }); m.queue = [['tilt']]; return; } // a kitten made itself enormous: get small
+  if (k === 'stay') { m.happy(.7); if (low) a.dur = max(a.dur ?? 0, a.t + 9); else m.start('sit', { dur: 10 }); return; }
   if (k === 'hello' || k === 'lick') { if (!['hello', 'lick'].includes(a.name) || a.st === 1) m.start(a.name === 'sleep' ? 'lie' : 'meet', a.name === 'sleep' ? { dur: 5 } : { dur: 6 }); return; } if (!m.auto) return;
   if (k === 'play') m.start('askplay', { back: true, then: random() < .5 ? [['bow', { dur: 2 }], ['tag']] : [['bow', { dur: 2.4 }], ['jump']] }); else if (k === 'tag') { if (!['flee', 'tag'].includes(a.name)) m.start('flee', { n }); } else if (k === 'caught') { if (n > 3) m.start('askplay', { back: true, then: [['bow', { dur: 2.6 }]] }); else m.start('tag', { n }); } else if (k === 'phew') { if (a.name === 'flee') m.start('shake'); }
   else if (k === 'cuddle') { if (!low) m.start('lie', { dur: 20 }); else a.dur = max(a.dur ?? 0, a.t + 20); } else if (k === 'sing') m.start('howl');
+  else if (k === 'tail') { m.happy(.8); m.start(random() < .5 ? 'chase' : 'askplay', { back: true }); } else if (k === 'boo') { m.happy(1); m.say('yip'); m.start('jump'); m.queue = [['askplay', { back: true, then: [['bow', { dur: 2.4 }]] }]]; }
 }
 // left alone, it mostly wants to know what the other one is up to
 export const fancy = m => { const w = { hello: 2, lick: .8 * m.love, askplay: 1.4 * m.play, tag: 1.1 * m.play * m.energy, cuddle: ['lie', 'splat', 'sleep'].includes(m.pal.action) ? 2.2 : .5, follow: ['walk', 'trot', 'hop'].includes(m.pal.action) ? 1.6 : .1, sing: m.pal.action === 'howl' ? 3 : .06 }; let s = random() * Object.values(w).reduce((x, y) => x + y); for (const k in w) if ((s -= w[k]) < 0) return k; return 'hello'; };
 // what a person may say when there are two
-const SAY = [[/\b(tag|chase (him|her|it|them|each other|your friend))\b/, 'tag', 'You can’t catch me! Wait. I’m catching.'], [/\b(cuddle|snuggle)\b/, 'cuddle', 'Move over a bit. No, closer.'], [/\b(kiss|lick) (him|her|them|your friend|the other)\b/, 'lick', 'I will wash their whole face.'], [/\b(play (together|with)|go play)\b/, 'askplay', 'Play? With THEM? YES.'], [/\b(sing together|howl together)\b/, 'sing', 'We are a choir now.'], [/\b(say (hi|hello)|friend|make friends|meet)\b/, 'hello', 'Hello! What do you smell like?']];
+const SAY = [[/\b(tag|chase (him|her|it|them|each other|your friend|the (cat|kitten)))\b/, 'tag', 'You can’t catch me! Wait. I’m catching.'], [/\b(cuddle|snuggle)\b/, 'cuddle', 'Move over a bit. No, closer.'], [/\b(kiss|lick) (him|her|them|your friend|the other)\b/, 'lick', 'I will wash their whole face.'], [/\b(play (together|with)|go play)\b/, 'askplay', 'Play? With THEM? YES.'], [/\b(sing together|howl together)\b/, 'sing', 'We are a choir now.'], [/\b(say (hi|hello)|friend|make friends|meet)\b/, 'hello', 'Hello! What do you smell like?']];
 export const together = text => SAY.find(([re]) => re.test(text.toLowerCase()));

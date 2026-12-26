@@ -177,5 +177,7 @@ export class Rig {
     const end = A.clone().addScaledVector(d, D);
     q[B[a]].setFromRotationMatrix(basis(mid.clone().sub(A), pp).multiply(this.bi[a])); q[B[b]].setFromRotationMatrix(basis(end.clone().sub(mid), pp).multiply(this.bi[b])); w[B[b]].copy(mid);
   }
+  at(n) { return this.w[B[n]]; } // a joint by name: two species number their bones differently
+  turn(n) { return this.q[B[n]]; }
   headPoint(x = 0, y = .16, z = .2) { return V(x, y, z).applyQuaternion(this.q[B.head]).add(this.w[B.head]); }
 }

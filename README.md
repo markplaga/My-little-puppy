@@ -8,6 +8,8 @@ A lifelike 3D puppy that keeps you company, in the browser. Stroke it, talk to i
 ![Koda, a husky puppy, tugging on a rope](docs/tug.webp)
 ![Biscuit and Charlie, two puppies on two people's screens, saying hello nose to nose](docs/friends.webp)
 
+![Juniper, a ragdoll kitten, curled up against Biscuit, a golden retriever puppy](docs/kitten.webp)
+
 ## What you can do
 
 - **Talk to it.** Type or speak. It barks, yips, whines or howls back, and a thought bubble shows what's on its mind.
@@ -16,6 +18,7 @@ A lifelike 3D puppy that keeps you company, in the browser. Stroke it, talk to i
 - **Call it over.** Tap the floor and it trots there.
 - **Ask for tricks.** Two dozen, including fetch, shake hands, high five, roll over, spin, speak, play dead, play bow, dig, howl, sploot and zoomies. Left alone, it chooses for itself.
 - **Five puppies.** Biscuit, a golden retriever; Waffles, a tricolor beagle; Charlie, a chestnut and white Cavalier King Charles spaniel; Koda, a husky with ice-blue eyes; and Pepper, a black labrador.
+- **Invite a kitten.** Tap **Friend** and pick one of four from My little kitten. It puffs up first and the puppy lies down to look small; then they sniff noses, play tag and cuddle up. The kitten has its own mind and may ambush that wagging tail. Stroke it, share the toys, or call it by name: “Juniper, roll over”. No second person needed.
 - **Invite a friend.** Two people, each on their own device with their own puppy, in the same place. See below.
 - **Six places.** Lounge, log cabin, fireside, meadow, loft and a terrace in Venice. In the cabin the puppy has its own bed by the fire: it walks in, turns round and settles down to sleep. Tap the bed to send it there.
 - **Your own light.** Time of day, sun direction, brightness, warmth and lamps.
@@ -46,7 +49,7 @@ Add this to the address, and the puppy arrives in a white box tied with a red ve
 
 ```
 npm start     # then open http://localhost:8000
-npm test      # runs every trick, five minutes of free play, the toys, the talk, all six places and two puppies together
+npm test      # runs every trick, five minutes of free play, the toys, the talk, all six places, two puppies together and a visiting kitten
 ```
 
 There is no build step: the page is plain files. To put it online with GitHub Pages, open Settings, then Pages, and choose the default branch and the root folder. The test needs Playwright.
