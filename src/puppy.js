@@ -119,6 +119,10 @@ const C = {
     name: 'Waffles', kind: 'a tricolor beagle puppy with long velvet ears and hazel eyes', pattern: 'beagle', ears: 'hang', earLen: 1.22, earCol: [.54, .33, .19], under: .35, tuft: [.80, .60, .42], lip: [.12, .08, .08], fluff: .56, tail: .62, face: .98, muzzle: .98, eye: [[.46, .25, .08], [.24, .11, .03]], lid: [.09, .06, .05], nose: [.10, .08, .085], pad: [.26, .19, .19],
     base: [.68, .43, .25], light: [.78, .56, .37], dark: [.115, .095, .09], white: [.965, .95, .92], inner: [.84, .58, .50],
   },
+  cavalier: {
+    name: 'Charlie', kind: 'a Cavalier King Charles spaniel puppy, chestnut and white, with long silky ears and big dark eyes', pattern: 'blenheim', ears: 'hang', earLen: 1.22, earWide: 1.22, earFur: 2.3, earCol: [.56, .29, .14], under: .5, tuft: [.80, .58, .40], lip: [.10, .07, .07], fluff: 1.0, tail: 1.45, face: 1.0, muzzle: .90, eye: [[.30, .14, .05], [.14, .06, .02]], lid: [.07, .045, .04], nose: [.075, .06, .065], pad: [.24, .17, .17],
+    base: [.66, .36, .18], light: [.75, .46, .26], dark: [.52, .26, .12], white: [.975, .96, .93], inner: [.84, .60, .52],
+  },
   husky: {
     name: 'Koda', kind: 'a fluffy husky puppy with a white mask and ice-blue eyes', pattern: 'husky', ears: 'stand', cheek: 1, curl: 2.6, under: .55, tuft: [.92, .90, .87], lip: [.08, .06, .07], fluff: 1.22, tail: 1.55, face: 1.05, muzzle: .94, eye: [[.42, .70, .95], [.62, .84, .98]], lid: [.06, .05, .055], nose: [.09, .075, .085], pad: [.24, .19, .20],
     base: [.36, .36, .385], light: [.55, .555, .58], dark: [.16, .16, .175], white: [.965, .965, .96], inner: [.80, .60, .57],
@@ -143,6 +147,13 @@ function paint(kind, bone, p, n, rnd) {
     else if (s === 'tai') { d = ss(-1.66, -1.54, z + w * .06); wh = 1 - d; }
     else if (leg) { wh = ss(.90, .78, y + w * .14); d = ss(1.00, 1.12, y + w * .16) * ss(.72, .52, z + w * .1); }
     else { d = ss(1.00, 1.10, y + w * .16) * ss(.72, .52, z + w * .1); wh = max(ss(.92, .84, y + w * .14), ss(.40, .55, n[2]) * ss(.36, .24, ax + w * .1) * ss(.50, .62, z), bone === 'neck' ? ss(.05, -.30, n[1] - n[2] * .5 + w * .4) : 0); d *= 1 - wh; }
+  } else if (c.pattern === 'blenheim') { // chestnut patches on pearly white, and the spot on the crown
+    const spot = ss(1.15, .8, hypot(x / .062, (z - 1.24) / .085) + w * .25) * ss(1.80, 1.90, y), patch = ss(.50, .56, noise(x * 2.1 + 3.3, y * 1.7 + 1, z * 2.3 + 6.4) + w * .10);
+    if (head) { const blaze = ss(.030, .0, ax + w * .03 - .045 - .075 * ss(1.86, 2.02, y)) * ss(.70, .82, z); wh = max(snout, bone === 'jaw' ? 1 : 0, blaze * (1 - spot)); d = spot * .4; }
+    else if (s === 'tai') { wh = ss(-1.10, -1.30, z + w * .1); }
+    else if (leg) { wh = max(ss(.95, .80, y + w * .2), 1 - patch); }
+    else if (bone === 'neck') { wh = max(ss(.25, -.15, n[1] - n[2] * .5 + w * .4), ss(.09, .04, ax + w * .05) * .9); }
+    else { wh = max(ss(.95, .82, y + w * .2), 1 - patch, ss(.40, .55, n[2]) * ss(.45, .6, z)); }
   } else if (c.pattern === 'husky') {
     if (head) { // a dark cap that comes down in a point between white brows
       const cap = max(ss(.075, .045, ax + w * .02) * ss(1.64, 1.72, y) * ss(1.60, 1.45, z), ss(1.865, 1.915, y + w * .04), ss(1.02, .94, z + w * .05) * ss(1.45, 1.6, y), ss(.315, .345, ax + w * .02) * ss(1.70, 1.80, y));
@@ -192,7 +203,7 @@ export function buildPuppy(kind, { strands = 160000, cell = .021 } = {}) {
       v3.set(u * w * (.70 + .30 * ss(0, .28, v)) + .02 * v * -k, v * .39 - .115 + .05 * u * u * (1 - v) ** 3, u * u * w * .85 - .05 * sin(v * PI) - t - .02).applyQuaternion(q); return [O[0] + v3.x, O[1] + v3.y, O[2] + v3.z];
     };
     const droop = (u, v, back) => { // u runs from back to front, v from the root to the tip
-      v = clamp(v); const c = fold.getPoint(v), t = fold.getTangent(v), w = (.115 + .075 * ss(.1, .6, v)) * sqrt(max(0, 1 - ss(.62, 1.0, v) ** 2 * .995)), out = (back ? .018 : -.004) * (1 - u ** 4) * (1 - v ** 6) - .035 * u * u * (1 - v * .5);
+      v = clamp(v); const c = fold.getPoint(v), t = fold.getTangent(v), w = (.115 + .075 * ss(.1, .6, v)) * (o.earWide ?? 1) * sqrt(max(0, 1 - ss(.62, 1.0, v) ** 2 * .995)), out = (back ? .018 : -.004) * (1 - u ** 4) * (1 - v ** 6) - .035 * u * u * (1 - v * .5);
       return [O[0] + k * (c.x - t.y * out), O[1] + (c.y < 0 ? c.y * o.earLen : c.y) + t.x * out, O[2] - .03 + c.z + u * w];
     };
     const P = hang ? droop : stand;
@@ -265,7 +276,7 @@ export function buildPuppy(kind, { strands = 160000, cell = .021 } = {}) {
     const ids = si.slice(a * 4, a * 4 + 4), ws = sw.slice(a * 4, a * 4 + 4); let bone = domin[a], L, d, cc, wd = 1, tip = 0;
     if (bone === 'earBack' || bone === 'earIn') {
       const k = p[0] > 0 ? 1 : -1, y = p[1]; cc = [I(col, 0), I(col, 1), I(col, 2)].map(q => q <= .0031 ? q * 12.92 : 1.055 * q ** (1 / 2.4) - .055);
-      if (hang) { const t = ss(1.80, 1.45, y); L = bone === 'earIn' ? .03 : mix(.05, .085 + .05 * t, o.fluff - .4); d = [k * ss(1.80, 1.90, y), -1, -.12]; if (bone === 'earIn') wd = .6; }
+      if (hang) { const t = ss(1.80, 1.45, y); L = bone === 'earIn' ? .03 : mix(.05, .085 + .05 * t, o.fluff - .4) * mix(1, o.earFur ?? 1, t); d = [k * ss(1.80, 1.90, y), -1, -.12]; if (bone === 'earIn') wd = .6; }
       else if (bone === 'earBack') { L = mix(.11, .05, ss(1.86, 2.02, y)); d = [k * .2, 1, -.2]; }
       else { const near = ss(2.14, 1.86, y), side = ss(.10, -.02, abs(p[0]) - .26); L = mix(.055, .20 * o.fluff, near * R() * (.45 + .55 * side)); d = [k * (.15 + .5 * side), .8, .25]; cc = o.tuft; wd = .45; if (R() < .55) { L = min(L, .05); cc = mix3(cc, o.inner, .62); } }
     } else {
